@@ -1,0 +1,11 @@
+{
+  "name": "yvana-website",
+  "private": true,
+  "type": "module",
+  "description": "affrieedareleyvana.com — generated from content.mjs by build.mjs",
+  "scripts": {
+    "build": "node build.mjs && node scripts/check-web.mjs .",
+    "check": "node scripts/check-web.mjs ."
+  },
+  "engines": { "node": ">=20" }
+}
