@@ -38,16 +38,25 @@ the detected settings — `vercel.json` already supplies them — and deploy.
 
 ## The domain
 
-Absolute URLs (canonical tags, the sitemap, Open Graph) are built from
-`site.url` in `content.mjs`, which is currently the placeholder
-`https://yvana.com`. One command rewrites every one of them:
+Absolute URLs — canonical tags, the sitemap, Open Graph — come from `site.url`
+in `content.mjs`, which resolves in this order:
+
+1. `SITE_URL`, once a real domain is bought and set.
+2. The Vercel production domain, which Vercel supplies at build time.
+3. The per-deployment Vercel URL, for previews.
+4. `https://yvana.com`, which only ever applies to a local build.
+
+The placeholder is last on purpose. A canonical tag naming a domain someone
+else owns tells a search engine that the real version of the page lives over
+there, which would bury this site rather than rank it. On Vercel the site
+names its own address and the question does not arise.
+
+When a real domain is bought, set `SITE_URL` in the Vercel project settings,
+or change the default in `content.mjs`:
 
 ```bash
 SITE_URL=https://your-real-domain.com node build.mjs
 ```
-
-Change the default in `content.mjs` once the domain is decided, so a plain
-`node build.mjs` produces the right URLs.
 
 ## Two rules this site keeps
 
