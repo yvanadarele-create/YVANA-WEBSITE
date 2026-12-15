@@ -725,3 +725,14 @@ a.entry:hover .entry__title { color: var(--accent); }
 
 .section--dark .figure img,
 .section--dark .band-photo img { filter: grayscale(100%) brightness(.94); }
+
+/* The honeypot. Not display:none — some bots skip hidden fields, and the
+   ones that do not are the ones worth catching. Positioned out of the
+   viewport instead, which looks like an ordinary field to a script. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

@@ -110,10 +110,17 @@
     <div class="split">
       <div class="split__aside"><p class="label label--accent">Or use the form</p></div>
       <div>
-        <!-- This form does not post anywhere yet, and says so rather than
-             pretending to send. It needs a form endpoint (Formspree, Basin,
-             or an API route) set in assets/js/site.js before it can work. -->
+        <!-- Posts to /api/contact, a function in this same deployment that
+             hands the message to Brevo. See api/contact.js. -->
         <form class="form" id="contact-form" novalidate>
+          <!-- A field no person sees and every bot fills in. aria-hidden and
+               tabindex keep it away from screen readers and the tab order,
+               so it is invisible to a human by every route, not just by
+               looking. autocomplete=off stops a browser helpfully filling it. -->
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Leave this empty</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="field--row">
             <div class="field">
               <label for="cf-name">Your name</label>
@@ -141,10 +148,8 @@
           <div>
             <button class="btn btn--accent" type="submit">Send message</button>
           </div>
-          <p class="form__status" id="cf-status" role="status" data-tone="">
-            <span class="todo">Not connected</span> This form has no endpoint yet, so it will not send. Email works today.
-          </p>
-          <p class="form__note">Until an endpoint is configured, the button opens your email client with the message pre-filled rather than silently failing.</p>
+          <p class="form__status" id="cf-status" role="status" data-tone=""></p>
+          <p class="form__note">Goes straight to my inbox. If anything fails you will be told so, with the email address to write to instead — the button will not pretend to have sent something.</p>
         </form>
       </div>
     </div>

@@ -87,15 +87,15 @@
   /* --- contact form ------------------------------------------------------ */
 
   /**
-   * No endpoint is configured yet, so the form does the honest thing: it
-   * composes the message into a mailto: and hands it to the visitor's mail
-   * client. Nothing is silently swallowed, and the button is never a button
-   * that does nothing.
+   * Posts to /api/contact, a function in this same deployment that hands the
+   * message to Brevo. Same origin, so no CORS and no third-party form
+   * service holding anyone's message.
    *
-   * To make it post instead, set ENDPOINT to a form URL (Formspree, Basin,
-   * or an API route). The submit handler below already handles both paths.
+   * The mailto fallback below is kept and is not dead code: set ENDPOINT to
+   * null and the form goes back to composing the message in the visitor's
+   * own mail client rather than becoming a button that does nothing.
    */
-  var ENDPOINT = null;
+  var ENDPOINT = "/api/contact";
 
   var form = document.getElementById("contact-form");
   var status = document.getElementById("cf-status");
@@ -147,10 +147,20 @@
       fetch(ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ name: name, email: email, subject: subject, message: message }),
+        body: JSON.stringify({
+          name: name, email: email, subject: subject, message: message,
+          // Hidden from people, irresistible to bots. Read by the function.
+          website: (form.elements["website"] && form.elements["website"].value) || "",
+        }),
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("The server returned " + res.status + ".");
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            // The function explains itself; "the server returned 400" does not.
+            if (!res.ok) throw new Error(data.error || "the server returned " + res.status);
+            return data;
+          });
+        })
+        .then(function () {
           form.reset();
           say("ok", "Thank you — your message was sent. I will reply as soon as I can.");
         })
