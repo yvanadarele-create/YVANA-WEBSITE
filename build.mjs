@@ -560,26 +560,17 @@ const channelItems = creator.channels
   )
   .join("\n");
 
-const featuredItems = creator.featured
-  .map((f, i) =>
-    f.youtubeId
-      ? `    <figure class="video">
-      <div class="video__frame">
-        <iframe src="https://www.youtube-nocookie.com/embed/${esc(f.youtubeId)}" title="${esc(f.title || "Featured video")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-      </div>
-      <figcaption>${esc(f.title || "Featured video")}</figcaption>
-    </figure>`
-      : `    <figure class="video">
-      <div class="video__frame">
-        <div class="video__empty">
-          <strong>Slot ${i + 1}</strong>
-          <span>Add a YouTube id in content.mjs</span>
-        </div>
-      </div>
-      <figcaption>${esc(f.note)} — <span class="todo">not set</span></figcaption>
-    </figure>`
-  )
-  .join("\n");
+/**
+ * The videos are not baked into the page. The markup below is a shell that
+ * assets/js/site.js fills from /api/videos on load, so an upload appears
+ * without anyone rebuilding or deploying the site.
+ *
+ * It renders as a readable sentence before the script runs and if the script
+ * never runs, rather than as an empty box.
+ */
+const featuredItems = `    <div class="videos" id="videos" data-videos>
+      <p class="video__loading">Loading the latest videos\u2026 <a href="https://www.youtube.com/@yvqueen.official" rel="noopener">See the channel on YouTube</a></p>
+    </div>`;
 
 const topicItems = creator.topics
   .map(

@@ -176,4 +176,66 @@
         });
     });
   }
+  /* --- latest videos ------------------------------------------------------ */
+
+  /**
+   * Fills the creator page's video grid from /api/videos, which reads the
+   * channel's public RSS feed. Loaded at view time rather than build time,
+   * so a new upload shows up without anyone redeploying the site.
+   *
+   * The thumbnail is a link, not an embedded player. Twelve YouTube iframes
+   * on one page load twelve copies of YouTube's player and set cookies for a
+   * visitor who has not asked to watch anything. A click gets them to the
+   * video just as fast.
+   */
+  var videoBox = document.querySelector("[data-videos]");
+  if (videoBox) {
+    var esc = function (v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    };
+    var when = function (iso) {
+      if (!iso) return "";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    };
+    var channel = "https://www.youtube.com/@yvqueen.official";
+    var fallback = function (msg) {
+      videoBox.innerHTML =
+        '<p class="video__loading">' + esc(msg) +
+        ' <a href="' + channel + '" rel="noopener">See the channel on YouTube</a></p>';
+    };
+
+    fetch("/api/videos", { headers: { accept: "application/json" } })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var list = (data && data.videos) || [];
+        if (!list.length) {
+          fallback(data && data.error ? "The videos could not be loaded." : "No videos published yet.");
+          return;
+        }
+        videoBox.innerHTML = list
+          .map(function (v) {
+            return (
+              '<figure class="video">' +
+                '<a class="video__frame" href="' + esc(v.url) + '" rel="noopener" ' +
+                   'aria-label="Watch: ' + esc(v.title) + '">' +
+                  '<img src="' + esc(v.thumbnail) + '" alt="" loading="lazy" decoding="async" ' +
+                       'width="480" height="360">' +
+                  '<span class="video__play" aria-hidden="true">\u25B6</span>' +
+                '</a>' +
+                '<figcaption>' + esc(v.title) +
+                  (when(v.published) ? ' <span class="video__date">' + esc(when(v.published)) + "</span>" : "") +
+                "</figcaption>" +
+              "</figure>"
+            );
+          })
+          .join("");
+      })
+      .catch(function () {
+        fallback("The videos could not be loaded.");
+      });
+  }
 })();

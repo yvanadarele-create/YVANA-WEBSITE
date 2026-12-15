@@ -736,3 +736,29 @@ a.entry:hover .entry__title { color: var(--accent); }
   height: 1px;
   overflow: hidden;
 }
+
+/* --- latest videos -------------------------------------------------------
+   A thumbnail that links out, not an embedded player. Twelve iframes would
+   load twelve copies of YouTube's player and set cookies for someone who has
+   not asked to watch anything. */
+.video__frame { display: block; position: relative; overflow: hidden; background: var(--paper-2); }
+.video__frame img {
+  display: block; width: 100%; height: auto;
+  filter: grayscale(100%);
+  transition: filter .4s ease, transform .4s ease;
+}
+.video__frame:hover img, .video__frame:focus-visible img {
+  filter: grayscale(0%);
+  transform: scale(1.02);
+}
+.video__play {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 2rem; color: var(--paper);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .55);
+  pointer-events: none;
+}
+.video__date { color: var(--ink-3); }
+.video__date::before { content: " · "; }
+.video__loading { color: var(--ink-2); font-size: .9375rem; }
+@media (min-width: 40rem) { .videos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .videos { grid-template-columns: repeat(3, 1fr); } }
